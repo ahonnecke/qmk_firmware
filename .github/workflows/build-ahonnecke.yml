@@ -1,0 +1,35 @@
+name: Build ahonnecke keymap
+on:
+  push:
+    branches:
+      - moonlander-ocr
+    paths:
+      - 'keyboards/zsa/moonlander/keymaps/ahonnecke/**'
+      - '.github/workflows/build-ahonnecke.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: qmkfm/qmk_cli
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+        submodules: recursive
+
+    - name: Build Moonlander RevA
+      run: qmk compile -kb zsa/moonlander/reva -km ahonnecke
+
+    - name: Build Moonlander RevB
+      run: qmk compile -kb zsa/moonlander/revb -km ahonnecke
+
+    - name: Upload firmware
+      uses: actions/upload-artifact@v4
+      with:
+        name: moonlander-ahonnecke-firmware
+        path: |
+          *.bin
+          *.hex
